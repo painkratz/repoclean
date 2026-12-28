@@ -1,8 +1,8 @@
 # Repoclean (CLI) v0.8.0
 
 ![PyPI](https://img.shields.io/pypi/v/repoclean-cli)
-![License](https://img.shields.io/github/license/tkwind/repoclean)
-![CI](https://github.com/tkwind/repoclean/actions/workflows/repoclean.yml/badge.svg)
+![License](https://img.shields.io/github/license/painkratz/repoclean)
+![CI](https://github.com/painkratz/repoclean/actions/workflows/repoclean.yml/badge.svg)
 
 repoclean — Git repo hygiene scanner + secrets detector + pre-commit gatekeeper.
 
