@@ -1,219 +1,82 @@
-# Repoclean (CLI) v0.8.0
+# repoclean
 
-![PyPI](https://img.shields.io/pypi/v/repoclean-cli)
-![License](https://img.shields.io/github/license/painkratz/repoclean)
-![CI](https://github.com/painkratz/repoclean/actions/workflows/repoclean.yml/badge.svg)
+[![PyPI](https://img.shields.io/pypi/v/repoclean-cli)](https://pypi.org/project/repoclean-cli/)
+[![CI](https://github.com/painkratz/repoclean/actions/workflows/repoclean.yml/badge.svg)](https://github.com/painkratz/repoclean/actions/workflows/repoclean.yml)
+[![License](https://img.shields.io/github/license/painkratz/repoclean)](LICENSE)
 
-repoclean — Git repo hygiene scanner + secrets detector + pre-commit gatekeeper.
-
-It prevents:
-
-- accidental API key/token leaks
-- committing junk artifacts (`__pycache__/`, `.log`, `.tmp`, etc.)
-- committing sensitive files (`.env`, keys)
-- bloating git history with large files
-- tracked junk already inside git history
-
-It can also act as a **gatekeeper**:
-
-- prints a health score (0–100)
-- blocks risky commits (optional git pre-commit hook)
-- CI-friendly JSON output
-
-## Why repoclean exists
-
-Most leaks don’t happen because people are careless — they happen because shipping is fast and repo hygiene is manual.
-
-repoclean is a small CLI tool that acts like a repo bodyguard:
-
-- fast hygiene scan
-- scary-good secrets detection (real-world token patterns + entropy detection)
-- optional git hook that blocks commits automatically
-- staged-only mode so checks stay fast and relevant
-
-## Demo
-
-![repoclean demo](assets/demo.gif)
-
-## Install
+Catches API keys, `.env` files and junk before they reach your git history.
 
 ```bash
 pip install repoclean-cli
-```
-
-## Quick Start
-
-```bash
-repoclean scan
-repoclean secrets
-repoclean gate
-```
-
-
-
-```md
-## Secrets scanner (v0.6.0)
-
-repoclean detects:
-- Private key markers (`BEGIN PRIVATE KEY`)
-- GitHub tokens (`ghp_`, `github_pat_`, `gho_`)
-- Slack tokens (`xoxb-...`)
-- Stripe live keys (`sk_live_...`)
-- Telegram bot tokens (`123456:ABC...`)
-- JWT tokens
-- High entropy secret candidates in assignment contexts
-```
-
-## Recommended: Install commit hook (strict blocks commit on issues):
-
-```bash
-repoclean install-hook --mode strict
-
-```
-
-## CI usage
-
-```bash
-repoclean ci
-repoclean scan --fail-on sensitive,large
-repoclean secrets --fail
-```
-
-## Typical workflow
-
-```bash
-repoclean scan
-repoclean secrets --fail
-repoclean fix --yes
-repoclean install-hook --mode strict
-```
-
-# Secrets severity + CI
-
-```bash
-repoclean secrets --min-severity high
-repoclean secrets --fail-on critical
-repoclean ci --json
-```
-
-#### The CI command supports `--fail-on` categories:
-
-* secrets
-* junk
-* sensitive
-* large
-* tracked-junk
-* gitignore
-* env
-
-# Command
-
-##### Scan repo hygiene issues
-
-```bash
-repoclean scan
-```
-
-##### Create a default .gitignore
-
-```bash
-repoclean init
-```
-
-##### Config
-
-Create a .repoclean.toml config file:
-
-```bash
-repoclean config init
-```
-
-##### Safely clean junk files/folders
-
-Preview:
-
-```bash
-repoclean fix --dry-run --verbose
-```
-
-Apply cleanup:
-
-```bash
-repoclean fix --yes
-```
-
-
-
-```md
-### Unstage instead of delete
-
-```bash
-repoclean fix --staged-only --unstage --yes
-```
-
-
-##### Scan for secrets/tokens
-
-```bash
 repoclean secrets
 ```
 
-Fail mode (useful for CI and hooks):
+```
+Potential secrets found: 1
 
-```bash
-repoclean secrets --fail
+┏━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Severity ┃ Type                 ┃ File      ┃ Line ┃ Preview                 ┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ HIGH     │ GitHub Classic Token │ config.py │    1 │ ghp_******************… │
+└──────────┴──────────────────────┴───────────┴──────┴─────────────────────────┘
 ```
 
-#### repoclean detects:
+![repoclean demo](assets/demo.gif)
 
-* GitHub tokens (`ghp_`, `github_pat_`, `gho_`)
-* Slack tokens (`xoxb-...`)
-* Stripe live keys (`sk_live_...`)
-* Telegram bot tokens (`123456:ABC...`)
-* JWT tokens
-* OpenAI keys
-* AWS secret access keys
-* Google API keys
-* high-entropy tokens in assignment contexts
-
-## Install git pre-commit hook
-
-##### Install (strict mode blocks commit on issues):
+## Block leaks on every commit
 
 ```bash
 repoclean install-hook --mode strict
 ```
 
-Strict mode blocks commits on:
+| Mode | Blocks the commit on |
+| :-- | :-- |
+| `strict` | secrets, sensitive files, junk, large files |
+| `warn` | secrets only, prints warnings for the rest |
 
-* secrets
-* junk artifacts
-* sensitive files
-* large files
+Remove it with `repoclean uninstall-hook`.
 
-##### Install (warn mode prints warnings but allows commit):
+## Use it in CI
 
-```bash
-repoclean install-hook --mode warn
+```yaml
+- run: pip install repoclean-cli
+- run: repoclean ci
 ```
 
-Warn mode blocks only secrets
+`repoclean ci` exits 1 on secrets, sensitive files or large files. Change that with `--fail-on`, or add `--json` for machine-readable output.
 
-##### Uninstall:
+## Commands
+
+| Command | What it does |
+| :-- | :-- |
+| `repoclean scan` | Health score out of 100, with junk, sensitive and large files |
+| `repoclean secrets` | Finds keys and tokens. `--fail` exits 1, `--min-severity high` cuts noise |
+| `repoclean gate` | One PASS or FAIL across every check |
+| `repoclean fix --dry-run` | Shows the junk it would remove. `--yes` removes it |
+| `repoclean tracked-junk` | Finds junk already committed. `--fix` untracks it and keeps the file |
+| `repoclean init` | Creates a `.gitignore` |
+| `repoclean config init` | Creates a `.repoclean.toml` for ignores, limits and allowlists |
+
+Add `--staged-only` to check just what you're about to commit.
+
+## What it detects
+
+- **Known formats:** GitHub, GitLab, AWS, Google, OpenAI, Slack, Stripe, Telegram, Twilio, SendGrid, Discord and private keys
+- **Unknown formats:** high-entropy strings, but only where they're assigned to something, to keep false positives down
+
+Tokens are masked in the output, so a CI log never repeats the leak.
+
+## Limits
+
+- Scans files as they are now, not old commits. If a key was ever pushed, rotate it.
+- Reads common source and config file types, not every file.
+- Skips files over 256 KB by default. Raise it with `--max-kb`.
+
+## Development
 
 ```bash
-repoclean uninstall-hook
+pip install -e . pytest
+pytest
 ```
 
-##### Hook utilities:
-
-```bash
-repoclean hook status
-repoclean hook print --mode warn
-repoclean hook print --mode strict
-```
-
-## Notes
-
-* repoclean is the command name.
-* The PyPI package name is repoclean-cli.
+MIT licensed. Built by [painkratz](https://github.com/painkratz).

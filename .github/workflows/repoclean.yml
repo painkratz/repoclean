@@ -14,8 +14,11 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Install repoclean
-        run: pip install repoclean-cli
+      - name: Install repoclean from this commit
+        run: pip install . pytest
+
+      - name: Test
+        run: pytest
 
       - name: Run repoclean CI
         run: repoclean ci
