@@ -13,6 +13,8 @@ TEXT_FILE_EXTS = {
     ".zsh", ".ps1", ".java", ".go", ".rb",
 }
 
+ENV_TEMPLATE_EXTS = {".example", ".sample", ".template"}
+
 SKIP_DIRS = {".git", "__pycache__", "node_modules", "dist", "build", ".venv", "venv"}
 
 
@@ -85,8 +87,9 @@ def mask(s: str, keep_start: int = 4, keep_end: int = 4) -> str:
 
 
 def looks_text_file(path: Path) -> bool:
-    if path.name == ".env":
-        return True
+    if path.name == ".env" or path.name.startswith(".env."):
+        # templates hold placeholders, not keys
+        return path.suffix.lower() not in ENV_TEMPLATE_EXTS
     return path.suffix.lower() in TEXT_FILE_EXTS
 
 
@@ -201,7 +204,11 @@ SECRET_PATTERNS: list[SecretPattern] = [
     ),
 
     # OpenAI
-    SecretPattern("OpenAI API Key", "critical", re.compile(r"\bsk-[A-Za-z0-9]{20,}\b")),
+    SecretPattern(
+        "OpenAI API Key",
+        "critical",
+        re.compile(r"\bsk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{20,}\b)"),
+    ),
 
     # GitHub
     SecretPattern("GitHub Classic Token", "high", re.compile(r"\bghp_[A-Za-z0-9]{20,}\b")),
@@ -239,8 +246,15 @@ SECRET_PATTERNS: list[SecretPattern] = [
         re.compile(r'(?i)"type"\s*:\s*"service_account"'),
     ),
 
-    # Heroku
-    SecretPattern("Heroku API Key", "high", re.compile(r"\b[0-9a-f]{32}\b")),
+    # Heroku: HRKU- tokens, or a UUID assigned to a heroku key/token variable (a bare UUID or hash is not a key)
+    SecretPattern(
+        "Heroku API Key",
+        "high",
+        re.compile(
+            r"\bHRKU-[A-Za-z0-9_-]{20,}"
+            r"|(?i:heroku\w*(?:key|token)['\"]?\s*[:=]\s*['\"]?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b)"
+        ),
+    ),
 
     # Twilio
     SecretPattern("Twilio Account SID", "high", re.compile(r"\bAC[a-f0-9]{32}\b")),

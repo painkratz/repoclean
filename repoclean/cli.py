@@ -617,7 +617,7 @@ def cmd_secrets(args):
 
 def main():
     parser = argparse.ArgumentParser(prog="repoclean", description="Repo hygiene scanner")
-    parser.add_argument("--version", action="version", version="repoclean 0.8.0")
+    parser.add_argument("--version", action="version", version="repoclean 0.9.0")
 
     sub = parser.add_subparsers(dest="cmd", required=True)
 

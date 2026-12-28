@@ -61,7 +61,7 @@ Add `--staged-only` to check just what you're about to commit.
 
 ## What it detects
 
-- **Known formats:** GitHub, GitLab, AWS, Google, OpenAI, Slack, Stripe, Telegram, Twilio, SendGrid, Discord and private keys
+- **Known formats:** GitHub, GitLab, AWS, Google, OpenAI, Slack, Stripe, Telegram, Twilio, SendGrid, Heroku, Discord and private keys
 - **Unknown formats:** high-entropy strings, but only where they're assigned to something, to keep false positives down
 
 Tokens are masked in the output, so a CI log never repeats the leak.

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0] - 2026-12-28
+
+### Added
+
+- Detects OpenAI `sk-proj-`, `sk-svcacct-` and `sk-admin-` keys
+- Detects Heroku `HRKU-` tokens
+- Scans `.env.local`, `.env.production` and other `.env.*` files. `.env.example`, `.env.sample` and `.env.template` are still skipped.
+
+### Fixed
+
+- MD5 hashes and other 32-character hex strings are no longer reported as Heroku keys. A UUID is only reported when it's assigned to a Heroku key or token.
+
 ## [0.8.0] - 2026-01-20
 
 ### Added
